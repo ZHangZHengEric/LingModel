@@ -1,0 +1,3 @@
+{"id": "i1", "text": "<|user|>what is in the image<|end_turn|><|assistant|><|image_start|><|image_end|> a red square<|end_turn|>", "modality": "image", "image_path": "raw/image/img001.png"}
+{"id": "i2", "text": "<|user|>compare these<|end_turn|><|assistant|><|image_start|><|image_end|> then <|image_start|><|image_end|> both red<|end_turn|>", "modality": "image", "image_paths": ["raw/image/img001.png", "raw/image/img001.png"]}
+{"id": "a1", "text": "<|user|>transcribe this<|end_turn|><|assistant|><|audio_start|><|audio_end|> hello world<|end_turn|>", "modality": "audio", "audio_path": "raw/audio/aud001.pt"}

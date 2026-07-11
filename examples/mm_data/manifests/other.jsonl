@@ -1,0 +1,1 @@
+{"id": "v1", "text": "<|user|>describe the clip<|end_turn|><|assistant|><|video_start|><|video_end|> a person waving<|end_turn|>", "modality": "video", "video_feature": "features/video/vid001.pt"}

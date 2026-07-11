@@ -1,0 +1,2 @@
+{"id": "t1", "text": "LingModel unified text stream for language and agents.", "modality": "text"}
+{"id": "t2", "messages": [{"role": "user", "content": "hello"}, {"role": "assistant", "content": "hi there"}], "modality": "text"}

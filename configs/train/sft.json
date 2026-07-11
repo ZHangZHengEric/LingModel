@@ -1,0 +1,16 @@
+{
+  "stage": "sft",
+  "block_size": 4096,
+  "pack_documents": false,
+  "learning_rate": 0.00005,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.03,
+  "lr_scheduler_type": "cosine",
+  "gradient_checkpointing": true,
+  "bf16": true,
+  "logging_steps": 10,
+  "save_steps": 500,
+  "eval_steps": 500,
+  "report_to": ["tensorboard"],
+  "wandb_project": "ling-model"
+}

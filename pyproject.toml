@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ling-model"
+version = "0.1.0"
+description = "LingModel research code for an end-to-end multimodal agent model."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "torch>=2.2",
+  "transformers>=4.44,<5",
+  "tokenizers>=0.19",
+  "datasets>=2.19",
+  "accelerate>=0.26",
+  "deepspeed>=0.14",
+  "sentencepiece>=0.2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "ruff>=0.5",
+]
+perc = [
+  "torchvision>=0.17",
+]
+monitor = [
+  "tensorboard>=2.14",
+  "wandb>=0.16",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

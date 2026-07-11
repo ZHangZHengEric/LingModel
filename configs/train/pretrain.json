@@ -1,0 +1,17 @@
+{
+  "stage": "pretrain",
+  "block_size": 2048,
+  "pack_documents": true,
+  "learning_rate": 0.0002,
+  "weight_decay": 0.05,
+  "warmup_ratio": 0.05,
+  "lr_scheduler_type": "cosine",
+  "gradient_checkpointing": true,
+  "bf16": false,
+  "fp16": false,
+  "logging_steps": 10,
+  "save_steps": 1000,
+  "eval_steps": 1000,
+  "report_to": ["tensorboard"],
+  "wandb_project": "ling-model"
+}

@@ -1,0 +1,2 @@
+{"id": "g1", "text": "<|user|>draw a cat<|end_turn|><|assistant|><|image_gen_start|><|image_gen_end|><|end_turn|>", "modality": "image", "image_gen_path": "raw/image/img001.png", "weight": 1.0}
+{"id": "g2", "text": "<|user|>say hi<|end_turn|><|assistant|><|audio_gen_start|><|audio_gen_end|><|end_turn|>", "modality": "audio", "audio_gen_path": "raw/audio/aud001.pt", "weight": 1.0}

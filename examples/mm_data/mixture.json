@@ -1,0 +1,21 @@
+{
+  "mixture": [
+    {
+      "path": "manifests/text.jsonl",
+      "weight": 1.0
+    },
+    {
+      "path": "manifests/understand.jsonl",
+      "weight": 1.5
+    },
+    {
+      "path": "manifests/gen.jsonl",
+      "weight": 2.5
+    },
+    {
+      "path": "manifests/other.jsonl",
+      "weight": 1.0
+    }
+  ],
+  "notes": "Upweight gen so flow losses appear often; tune vs loss_text scale."
+}

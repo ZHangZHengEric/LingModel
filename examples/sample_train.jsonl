@@ -1,0 +1,6 @@
+{"text": "LingModel uses a unified text stream for language and agent actions."}
+{"text": "Segment slots index token blocks for long context retrieval."}
+{"messages": [{"role": "user", "content": "hello"}, {"role": "assistant", "content": "hi there"}]}
+{"prompt": "What is retrieval?", "completion": "Internal attention over token blocks."}
+{"text": "<|user|>draw a red square<|end_turn|><|assistant|><|image_gen_start|>ok<|image_gen_end|><|end_turn|>", "image_token_ids": [1, 2, 3, 4, 5, 6, 7, 8]}
+{"text": "<|user|>say hello in audio<|end_turn|><|assistant|><|audio_start|>...<|audio_end|><|end_turn|>", "audio_token_ids": [9, 10, 11, 12]}

@@ -1,0 +1,8 @@
+{"id": "t1", "text": "LingModel unified text stream for language and agents.", "modality": "text"}
+{"id": "t2", "messages": [{"role": "user", "content": "hello"}, {"role": "assistant", "content": "hi there"}], "modality": "text"}
+{"id": "i1", "text": "<|user|>what is in the image<|end_turn|><|assistant|><|image_start|><|image_end|> a red square<|end_turn|>", "modality": "image", "image_path": "raw/image/img001.png"}
+{"id": "i2", "text": "<|user|>compare these<|end_turn|><|assistant|><|image_start|><|image_end|> then <|image_start|><|image_end|> both red<|end_turn|>", "modality": "image", "image_paths": ["raw/image/img001.png", "raw/image/img001.png"]}
+{"id": "a1", "text": "<|user|>transcribe this<|end_turn|><|assistant|><|audio_start|><|audio_end|> hello world<|end_turn|>", "modality": "audio", "audio_path": "raw/audio/aud001.pt"}
+{"id": "g1", "text": "<|user|>draw a cat<|end_turn|><|assistant|><|image_gen_start|><|image_gen_end|><|end_turn|>", "modality": "image", "image_gen_path": "raw/image/img001.png", "weight": 1.0}
+{"id": "g2", "text": "<|user|>say hi<|end_turn|><|assistant|><|audio_gen_start|><|audio_gen_end|><|end_turn|>", "modality": "audio", "audio_gen_path": "raw/audio/aud001.pt", "weight": 1.0}
+{"id": "v1", "text": "<|user|>describe the clip<|end_turn|><|assistant|><|video_start|><|video_end|> a person waving<|end_turn|>", "modality": "video", "video_feature": "features/video/vid001.pt"}
