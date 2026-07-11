@@ -4,6 +4,7 @@
 
 ## Docs
 
+- [**本地工作区布局**](docs/local-workspace.md) — Sage / ling / ling-data 同级目录与下载路径
 - [**数据组织（唯一规范）**](docs/data-layout.md) — 目录、manifest、mixture、训练入口
 - [**Tokenizer / 词表建议**](docs/tokenizer.md) — ByteLevel BPE、数字切分、emoji、词表规模
 - [模型设计](docs/model-design.md) — 含 20M→10B 档位与参数对齐说明

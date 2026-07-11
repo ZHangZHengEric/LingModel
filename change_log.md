@@ -2,6 +2,8 @@
 
 ## 2026-07-11
 
+本地布局：新增 local-workspace 文档与 init_local_data.sh；约定 Sage/ling/ling-data 同级，下载数据不进代码仓。
+
 词表统一 65K；配置按实测参数重命名：ling_40m/63m/156m/1b/8b；文档补充主流词表对照。
 
 配置改为结构优先：取消硬凑整数参数量；1B 用 H=2048（弃 1792）；head_dim 统一 64/128。

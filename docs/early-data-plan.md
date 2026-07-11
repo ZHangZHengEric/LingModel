@@ -1,6 +1,8 @@
 # LingModel 早期开放数据准备计划
 
 > **落盘格式与训练加载规范**见唯一文档：[docs/data-layout.md](data-layout.md)。本文只讨论早期数据选型、规模与许可，不重复目录/字段定义。
+>
+> **本地存放位置**：下载的数据与 checkpoint 放在与 `Sage/`、`ling/` 同级的 `ling-data/`（见 [local-workspace.md](local-workspace.md)），不要放进代码仓库。
 
 ## 1. 目标
 

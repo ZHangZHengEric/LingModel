@@ -30,8 +30,14 @@ Loss:  文本 CE | 图像/音频 flow MSE(vθ, z1−z0) | codec recon
 
 ## 1. 目录结构
 
+本地开发时，建议把 `data_root` 放在与 `Sage/`、`ling/` **同级**的 `ling-data/` 下（不进代码仓）。见 [local-workspace.md](local-workspace.md)。
+
+```bash
+./scripts/init_local_data.sh   # 在 ling 仓库内执行，创建 ../ling-data/
+```
+
 ```text
-data_root/
+data_root/                      # 例如 ../ling-data/tier0
   manifests/
     train.jsonl                 # 轻量：文本 + 相对路径（可分片）
     train.shard-000.jsonl
