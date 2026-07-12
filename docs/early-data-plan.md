@@ -6,7 +6,7 @@
 
 这份文档只讨论早期数据准备，服务两个目的：
 
-- tokenizer warmup：训练和验证 tokenizer，覆盖文本、代码、结构化格式、多语种、多模态特殊 token。
+- tokenizer warmup：训练和验证**多语言** tokenizer（见 [tokenizer.md](tokenizer.md)），覆盖多语、代码、结构化格式、多模态特殊 token。
 - 模型结构预验证：用小规模、可控、可复现的数据验证 LingModel 的核心结构是否能跑通。
 
 它不是最终大规模预训练数据配方，也不讨论私有数据、合成数据生产线或商业数据采购。
@@ -79,94 +79,42 @@
 
 ## 3. Tokenizer Warmup 数据
 
-Tokenizer 要先覆盖模型未来会看到的所有格式，而不是只覆盖普通网页文本。
+Tokenizer 要先覆盖模型未来会看到的所有格式，且以**多语言**为目标（不仅中英）。
 
-### 3.1 通用文本
+> **权威可执行清单（数据集 ID、语种配额、混合比例、下载命令、验收）以 [tokenizer.md §4](tokenizer.md) 为准。** 本节只保留目标与分层摘要，避免两处漂移。
 
-推荐来源：
+### 3.1 目标
 
-- FineWeb / FineWeb-Edu：高质量英文网页文本，适合 tokenizer 和英文基础文本。
-- Dolma：包含网页、论文、代码、书籍、百科等多源英文语料，适合多域 tokenizer 验证。
-- RedPajama / SlimPajama：适合复现常见 LLM mixture 的 tokenizer 统计。
-- OSCAR / mOSCAR：多语种网页数据，适合中文以外的 tokenizer 覆盖。
+- 多语 ByteLevel BPE：FineWeb-2 分语种配额 + 中英高质量加权 + Wikipedia 多语。
+- 覆盖主要脚本：拉丁 / 西里尔 / 汉字 / 日文 / 韩文 / 阿拉伯 / 天城文 / 泰文等。
+- 代码、数学/LaTeX、JSON/YAML、Agent special 格式进入语料。
+- 不直接全量下载 TB 级网页；streaming / 限量导出。
 
-早期使用方式：
+### 3.2 必下数据集（摘要）
 
-- 不直接全量下载。
-- 先采样小规模 shard。
-- 统计字符覆盖率、token/char ratio、中文切分、英文切分、数字和符号切分。
-- 对网页噪声、乱码、重复文本单独打标。
+| 用途 | 数据集 |
+|---|---|
+| 多语主分布 | `HuggingFaceFW/fineweb-2`（Tier A/B/C 限量） |
+| 多语百科 | `wikimedia/wikipedia` 多语 config |
+| 高质量英文 | `HuggingFaceFW/fineweb-edu` → `sample-10BT` |
+| 高质量中文 | `opencsg/chinese-fineweb-edu-v2` |
+| 代码 | `bigcode/starcoderdata`（按语言目录） |
+| 数学 | `open-web-math/open-web-math` |
+| 结构化 + Agent | 自建 JSON/schema + Ling special |
 
-### 3.2 中文和中英混合
+补充（可选）：`uonlp/CulturaX` 补长尾语；勿全量。
 
-早期必须单独准备中文数据，否则 tokenizer 容易偏英文。
+### 3.3 代码 / 数学 / 结构化（仍重要）
 
-建议收集：
+代码优先：Python、TypeScript/JavaScript、Rust、Go、Shell、Markdown、JSON/YAML。
 
-- 中文网页文本。
-- 中文百科/知识文本。
-- 中文问答/论坛风格文本。
-- 中英混合技术文档。
-- 中文代码注释和 README。
-- 中文 JSON/YAML/Markdown 文档。
+验证：tokens per line、缩进是否过碎、JSON/路径/diff 是否可读、LaTeX 是否被破坏。
 
-开源来源可以从 OSCAR/mOSCAR 的中文部分开始，再补充许可清楚的中文百科、公开文档和代码仓库文本。
+### 3.4 重点指标
 
-重点指标：
-
-- 中文 token/char ratio。
-- 中英文混排切分。
-- 标点和全角符号处理。
-- Markdown 标题、列表、表格。
-- 中文路径、文件名、日志。
-
-### 3.3 代码
-
-推荐来源：
-
-- The Stack / The Stack v2。
-- StarCoderData。
-- 许可清楚的 GitHub permissive subset。
-
-优先语言：
-
-- Python。
-- TypeScript / JavaScript。
-- Dart。
-- Rust。
-- Go。
-- Shell。
-- Markdown。
-- JSON/YAML/TOML。
-
-为什么代码很重要：
-
-- Agent 需要读写文件。
-- 工具调用参数通常是 JSON。
-- 训练 action grammar 需要结构化格式。
-- tokenizer 要对缩进、括号、路径、日志、diff 友好。
-
-Tokenizer 验证要看：
-
-- 平均 tokens per line。
-- indentation 是否碎。
-- JSON key/value 是否过碎。
-- 文件路径是否过碎。
-- diff patch 是否可读。
-
-### 3.4 数学和结构化文本
-
-推荐来源：
-
-- OpenWebMath。
-- arXiv / LaTeX 风格公开文本。
-- 表格、Markdown、CSV、HTML、XML、YAML、TOML。
-
-用途：
-
-- 验证符号、公式、数字、单位、表格。
-- 验证 long-context 里的引用和结构。
-- 验证 tokenizer 是否破坏 LaTeX。
+- 各语种 fertility（中日韩、俄德法西、阿/印地/泰等 probe）。
+- 数字逐位切分、special 无 missing。
+- 字符/脚本覆盖；乱码与重复单独打标。
 
 ## 4. 多模态结构预验证数据
 
@@ -356,18 +304,16 @@ Agent 数据早期不应依赖大规模真实人工轨迹。先用开源 benchma
 
 ### 8.1 第一周最小清单
 
-先收这些小样本：
+先收这些（tokenizer 细节见 [tokenizer.md §4.7](tokenizer.md)）：
 
-- FineWeb-Edu 或 FineWeb 小 shard。
-- Dolma 小 shard。
-- OSCAR/mOSCAR 中文小 shard。
-- The Stack v2 或 permissive code 小 shard。
+- FineWeb-2：Tier A 主力语种各限量抽 + 少量 Tier B/C。
+- FineWeb-Edu `sample-10BT`（可再 subsample）。
+- chinese-fineweb-edu-v2 限量抽。
+- Wikipedia：至少 en/zh/ja/ko/ru/de/fr/es/ar/hi。
+- starcoderdata 核心语言小 shard。
 - OpenWebMath 小 shard。
-- COCO Captions。
-- PubLayNet 或 DocLayNet 小样本。
-- Common Voice 小语种/中英样本。
-- MiniWoB++ 或 Mind2Web 小样本。
-- 自建 synthetic tool traces。
+- 自建 synthetic tool traces / JSON schema。
+- （多模态预验证另开）COCO Captions、PubLayNet/DocLayNet、Common Voice、MiniWoB++/Mind2Web 小样本。
 
 ### 8.2 第一个月结构预验证清单
 
@@ -386,6 +332,7 @@ Agent 数据早期不应依赖大规模真实人工轨迹。先用开源 benchma
 
 暂缓：
 
+- FineWeb / FineWeb-2 / CulturaX **全量**（用分语种限量导出，见 tokenizer.md §4.5）。
 - 全量 LAION。
 - 超大视频数据。
 - 大规模未清洗网页。
@@ -436,13 +383,11 @@ Agent 数据早期不应依赖大规模真实人工轨迹。先用开源 benchma
 
 Tokenizer warmup 检查：
 
-- 字符覆盖率。
-- unknown/special token 比例。
-- token/char ratio。
-- 中文切分。
-- 代码切分。
-- JSON/YAML/Markdown 切分。
-- 数字、单位、路径、URL。
+- 多语脚本覆盖与各语 fertility（中日韩、俄德法西、阿/印地/泰等）。
+- unknown/special token 比例；special 无 missing。
+- token/char（或 token/word）ratio。
+- 代码 / JSON/YAML/Markdown 切分。
+- 数字逐位切分、单位、路径、URL。
 
 多模态检查：
 
@@ -467,17 +412,17 @@ Tokenizer warmup 检查：
 
 ## 11. 早期 mixture 建议
 
-Tokenizer warmup mixture：
+Tokenizer warmup mixture（多语言；与 [tokenizer.md §4.4](tokenizer.md) 一致）：
 
 | 类别 | 比例 |
 | --- | --- |
-| 中文文本 | 25% |
-| 英文文本 | 25% |
-| 代码 | 20% |
-| 数学/LaTeX | 10% |
-| JSON/YAML/Markdown/HTML | 10% |
-| 多语种非中英 | 5% |
-| Agent/tool/schema 特殊格式 | 5% |
+| 多语网页（FineWeb-2 配额） | 45% |
+| 高质量中文 | 12% |
+| 高质量英文 | 12% |
+| 多语 Wikipedia | 8% |
+| 代码 | 12% |
+| 数学/LaTeX | 5% |
+| 结构化 + Agent/schema | 6% |
 
 结构预验证 mixture：
 
@@ -499,7 +444,7 @@ Tokenizer warmup mixture：
 
 优先级：
 
-1. tokenizer 覆盖文本、代码、中文、结构化格式。
+1. tokenizer 覆盖多语、代码、中英高质量、结构化格式（见 tokenizer.md）。
 2. image codec 能重建。
 3. image tokens 能输入和输出。
 4. document/screen tokens 能表达 layout。

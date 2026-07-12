@@ -5,7 +5,7 @@
 ## Docs
 
 - [**数据组织（唯一规范）**](docs/data-layout.md) — 目录、manifest、mixture、训练入口
-- [**Tokenizer / 词表建议**](docs/tokenizer.md) — ByteLevel BPE、数字切分、emoji、词表规模
+- [**Tokenizer / 词表建议**](docs/tokenizer.md) — 多语语料清单、ByteLevel BPE、65K/128K、下载与混合
 - [模型设计](docs/model-design.md) — 含 20M→10B 档位与参数对齐说明
 - [训练蓝图](docs/model-training-blueprint.md)
 - [早期数据计划](docs/early-data-plan.md)
@@ -33,11 +33,11 @@ PYTHONPATH=src python scripts/model_summary.py --config configs/model/ling_156m.
 
 ## Tokenizer
 
-详见 [docs/tokenizer.md](docs/tokenizer.md)。默认 **ByteLevel BPE + NFC + 逐位数字切分**。
+详见 [docs/tokenizer.md](docs/tokenizer.md)。默认 **多语言 ByteLevel BPE + NFC + 逐位数字切分**；正式语料下载与混合见该文档 **§4**。
 
 ```bash
 PYTHONPATH=src python scripts/train_tokenizer.py \
-  --input path/to/corpus.jsonl \
+  --input data/corpus/tokenizer_mix.jsonl \
   --output-dir outputs/tokenizer-ling-v0 \
   --vocab-size 65536 --digit-mode individual
 

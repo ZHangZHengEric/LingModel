@@ -1,5 +1,9 @@
 # Change Log
 
+## 2026-07-12
+
+文档：tokenizer 定为多语言目标；`docs/tokenizer.md` 写入 FineWeb-2 语种配额、必下数据集、混合比例与执行顺序；同步 early-data-plan / README。
+
 ## 2026-07-11
 
 词表统一 65K；配置按实测参数重命名：ling_40m/63m/156m/1b/8b；文档补充主流词表对照。
