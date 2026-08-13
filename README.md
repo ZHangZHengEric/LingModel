@@ -1,109 +1,26 @@
 # LingModel
 
-端到端多模态模型。输出：**统一 `lm_head`（文本/Agent）+ 连续 image/audio 生成（flow）+ 可训 codec**。
+仓库按顶层版本隔离。根目录不提供默认训练入口，必须先选择版本。
 
-## Docs
+| 目录 | 定位 | 状态 |
+| --- | --- | --- |
+| [`v1/`](v1/README.md) | 成熟 LLM 主干；仅接收文字与可选图片，统一一步生成完整图片 | V1 工程基线已实现并通过 smoke/DDP 测试 |
+| [`v2/`](v2/README.md) | 自研多模态 Agent Core、连续状态桥和未来视频 Agent | 现有研究原型 |
+| [`research/`](research/README.md) | 图像/视频模型与技术路线调研，只读参考 | 跨版本共享 |
 
-- [**数据组织（唯一规范）**](docs/data-layout.md) — 目录、manifest、mixture、训练入口
-- [**Tokenizer / 词表建议**](docs/tokenizer.md) — 多语语料清单、ByteLevel BPE、65K/128K、下载与混合
-- [模型设计](docs/model-design.md) — 含 20M→10B 档位与参数对齐说明
-- [训练蓝图](docs/model-training-blueprint.md)
-- [早期数据计划](docs/early-data-plan.md)
+版本规则：
 
-查看配置真实参数量（**默认 meta，不占权重内存**）：
+- V1、V2 各自拥有 `src/`、`configs/`、`scripts/`、`tests/`、`docs/`。
+- 不跨版本 import 源码，不共用训练配置，不覆盖对方 checkpoint。
+- 数据原文件可以共享，但 manifest、mixture、缓存和训练输出必须带版本边界。
+- V1 代码、配置、数据 schema、三阶段训练和推理入口已独立实现；一步 objective 的质量路线仍需在真实数据上比较 Direct、MeanFlow/Shortcut 等候选。
 
-```bash
-PYTHONPATH=src python scripts/model_summary.py --config configs/model/ling_156m.json --breakdown
-# 大模型勿加 --materialize；小模型调试才需要
-```
+V1 当前已收敛的推理 contract 是：所有语义条件先进入同一个 LLM；LLM 的目标视觉 hidden states 再经过共享 One-step Visual Generator 和 VAE Decoder。文生图、编辑和补全没有不同模型路径，也不接收 mask、target geometry 或其他目标侧输入。
 
-## 训练约定（正确性）
-
-| 路径 | 标记 | Loss |
-|---|---|---|
-| 理解图/声 | `<\|image_start\|>` / `<\|audio_start\|>` + `image_path(s)` / `audio_path(s)` | `loss_codec` + text CE |
-| 生成图/声 | `<\|image_gen_start\|>` / `<\|audio_gen_start\|>` + `image_gen_path(s)` | `loss_image_flow` / `loss_audio_flow` |
-| 纯文本 | 无模态标记 | text CE |
-
-- 多样本多图：同一条里可有多对 marker，配 `image_paths` / `image_gen_paths` 列表。
-- continuous 默认**跳过** `image_codes`（需像素路径）。
-- Flow **只**打在 gen 槽；理解不做 flow。
-- `block_size` 截断后会同步裁剪 `pixel_values`，避免无效 encode。
-- 图像几何：`slots=(H/patch)×(W/patch)`，预算默认 `max_image_slots=10000`。
-
-## Tokenizer
-
-详见 [docs/tokenizer.md](docs/tokenizer.md)。默认 **多语言 ByteLevel BPE + NFC + 逐位数字切分**；正式语料下载与混合见该文档 **§4**。
+当前 V2 命令均从其目录运行：
 
 ```bash
-PYTHONPATH=src python scripts/train_tokenizer.py \
-  --input data/corpus/tokenizer_mix.jsonl \
-  --output-dir outputs/tokenizer-ling-v0 \
-  --vocab-size 65536 --digit-mode individual
-
-PYTHONPATH=src python scripts/check_tokenizer.py --tokenizer outputs/tokenizer-ling-v0
-```
-
-## 数据就绪后直接训练
-
-```bash
-# 样例多模态布局（含 text/understand/gen 分片 + gen 加权 mixture）
-PYTHONPATH=src python scripts/prepare_mm_sample.py --output examples/mm_data --hidden 384
-
-# tokenizer（样例语料仅够 smoke；正式请换大语料，见 docs/tokenizer.md）
-PYTHONPATH=src python scripts/train_tokenizer.py \
-  --input examples/mm_data/manifests/train.jsonl \
-  --output-dir outputs/tokenizer-ling-v0 --vocab-size 512
-
-# 开训前自检（数据流 + understand≠flow + 梯度）
-PYTHONPATH=src python scripts/check_train_ready.py
-
-# 联合预训练（默认 TensorBoard；自定义 loss/batch 指标会写入 dashboard）
-PYTHONPATH=src python scripts/train.py \
-  --stage pretrain \
-  --model-config configs/model/ling_40m.json \
-  --tokenizer outputs/tokenizer-ling-v0 \
-  --data-root examples/mm_data \
-  --mixture-config examples/mm_data/mixture.json \
-  --train-config configs/train/pretrain.json \
-  --output-dir outputs/ling-20m-mm \
-  --block-size 256 --max-steps 5 --no-pack-documents \
-  --dataloader-num-workers 0 \
-  --report-to tensorboard \
-  --run-name ling-20m-mm-smoke
-```
-
-真实数据按 [docs/data-layout.md](docs/data-layout.md) 放 `manifests/` + `raw/`；用 mixture / 样本 `weight` 提高 gen 占比，盯 `loss_text` ≈ `loss_*_flow`。
-
-## 训练监控（Dashboard）
-
-接入点在 `scripts/train.py` → HF `TrainingArguments.report_to` + `Trainer.log()`。
-
-| 方式 | 命令 / 配置 |
-|---|---|
-| TensorBoard（默认） | `--report-to tensorboard` 或 train-config `"report_to": ["tensorboard"]` |
-| W&B | `--report-to wandb --wandb-project ling-model --run-name my-run` |
-| 两者 | `--report-to tensorboard wandb` |
-| 关闭 | `--report-to none` |
-
-```bash
-pip install -e ".[monitor]"   # tensorboard + wandb
-tensorboard --logdir outputs/ling-20m-mm/tb
-# W&B: 先 wandb login，再 --report-to wandb
-```
-
-会打到 dashboard 的自定义指标（除 HF 自带 `loss` / `learning_rate` / `grad_norm`）：
-
-- `train/loss_*`：`loss_text`、`loss_image_flow`、`loss_audio_flow`、`loss_codec`、总 `loss`
-- `train/n_*`：各 head 有效 token/slot 数
-- `train/ratio_*_over_text`：flow/codec 相对 text CE 的量级比（失衡会 stdout WARNING）
-- `train/share_text_tokens` / `share_mm_tokens`
-- `batch/*`：本 step 是否有 pixel/gen_pixel/audio、slot 数、bsz
-
-## Setup / Test
-
-```bash
-pip install -e ".[dev,perc,monitor]"   # perc=VGG-LPIPS；monitor=TB/W&B
+cd v2
+pip install -e ".[dev,perc,monitor]"
 PYTHONPATH=src python -m pytest
-PYTHONPATH=src python scripts/verify_model.py
 ```

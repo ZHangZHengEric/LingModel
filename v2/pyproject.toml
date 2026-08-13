@@ -3,9 +3,9 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ling-model"
-version = "0.1.0"
-description = "LingModel research code for an end-to-end multimodal agent model."
+name = "ling-model-v2"
+version = "0.2.0"
+description = "LingModel V2 research code for a native multimodal and video agent model."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

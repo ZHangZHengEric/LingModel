@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ling-model-v1"
+version = "0.1.0"
+description = "LLM-centric one-step image generation, editing, and completion."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "torch>=2.2",
+  "transformers>=4.44,<6",
+  "Pillow>=10",
+  "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+train = ["accelerate>=1.0", "safetensors>=0.4", "tensorboard>=2.14"]
+dev = ["pytest>=8", "ruff>=0.5"]
+perceptual = ["torchvision>=0.17"]
+metrics = ["torchmetrics>=1.4", "torch-fidelity>=0.3", "torchvision>=0.17"]
+deepspeed = ["deepspeed>=0.15"]
+
+[project.scripts]
+ling-v1-train = "ling_v1.cli.train:main"
+ling-v1-generate = "ling_v1.cli.generate:main"
+ling-v1-validate-data = "ling_v1.cli.validate_data:main"
+ling-v1-prepare-vae-data = "ling_v1.cli.prepare_vae_data:main"
+ling-v1-evaluate = "ling_v1.cli.evaluate:main"
+ling-v1-understand = "ling_v1.cli.understand:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

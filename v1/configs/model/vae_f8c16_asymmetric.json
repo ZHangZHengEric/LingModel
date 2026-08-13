@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "vae": {
+    "pretrained_path": null,
+    "in_channels": 3,
+    "latent_channels": 16,
+    "base_channels": 144,
+    "encoder_multipliers": [1, 2, 4, 4],
+    "decoder_multipliers": [6, 4, 2, 1],
+    "encoder_blocks_per_level": 2,
+    "decoder_blocks_per_level": 3,
+    "compression_ratio": 8,
+    "norm_groups": 32,
+    "kl_weight": 0.000001,
+    "pixel_weight": 1.0,
+    "perceptual_weight": 0.1,
+    "adversarial_weight": 0.0,
+    "adversarial_start_step": 20000,
+    "sample_posterior": true,
+    "use_gradient_checkpointing": true
+  },
+  "vision": {"backend": "hf", "model_name": "google/siglip2-base-patch16-224", "hidden_size": 768, "patch_size": 16, "freeze": true, "trust_remote_code": false, "allow_random_init": false, "source_latent_merge": 2, "image_size": 224, "image_mean": [0.5, 0.5, 0.5], "image_std": [0.5, 0.5, 0.5]},
+  "backbone": {"backend": "hf", "model_name": "Qwen/Qwen3-0.6B", "hidden_size": 1024, "vocab_size": 151936, "max_sequence_length": 40960, "trust_remote_code": false, "gradient_checkpointing": true, "freeze": false, "allow_random_init": false, "attention_implementation": "sdpa", "tuning_mode": "lora", "lora_rank": 16, "lora_alpha": 32.0, "lora_dropout": 0.05, "lora_targets": ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]},
+  "generator": {"hidden_size": 1024, "latent_channels": 16, "num_layers": 8, "noise_channels": 32, "objective": "direct", "dropout": 0.0},
+  "data": {"manifest": "", "data_root": ".", "image_size": 512, "max_image_side": 0, "max_image_pixels": 262144, "bucket_step": 64, "num_workers": 4, "random_crop": true, "random_flip": false},
+  "train": {"stage": "vae", "output_dir": "outputs/vae", "seed": 42, "max_steps": 100000, "batch_size": 1, "gradient_accumulation_steps": 16, "learning_rate": 0.0001, "weight_decay": 0.01, "warmup_steps": 1000, "max_grad_norm": 1.0, "mixed_precision": "bf16", "log_every": 10, "save_every": 1000, "resume_from": null, "init_from": null, "compile": false, "find_unused_parameters": false, "trainer_backend": "transformers", "deepspeed": null, "text_loss_weight": 1.0, "understanding_loss_weight": 1.0, "latent_loss_weight": 0.25, "generation_loss_weight": 1.0, "preservation_loss_weight": 0.0}
+}

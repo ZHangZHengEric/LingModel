@@ -36,7 +36,7 @@ def main() -> None:
 
     config = LingConfig.from_json_file(args.config)
     stem = Path(args.config).stem.lower()
-        large = any(x in stem for x in ("1b", "8b", "10b", "7b", "13b", "70b"))
+    large = any(x in stem for x in ("1b", "8b", "10b", "7b", "13b", "70b"))
     if args.materialize and large and not args.force:
         raise SystemExit(
             f"Refusing to materialize {stem}: use default meta count, or pass --force "

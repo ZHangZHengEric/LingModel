@@ -1,0 +1,11 @@
+{
+  "stage": "sft",
+  "output_dir": "outputs/instruction_tuning",
+  "max_steps": 100000,
+  "batch_size": 2,
+  "gradient_accumulation_steps": 8,
+  "learning_rate": 0.000005,
+  "mixed_precision": "bf16",
+  "trainer_backend": "transformers",
+  "deepspeed": null
+}

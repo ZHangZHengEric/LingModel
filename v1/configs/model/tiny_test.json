@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "vae": {"pretrained_path": null, "in_channels": 3, "latent_channels": 4, "base_channels": 16, "encoder_multipliers": [1, 2, 2], "decoder_multipliers": [3, 2, 1], "encoder_blocks_per_level": 1, "decoder_blocks_per_level": 2, "compression_ratio": 4, "norm_groups": 8, "kl_weight": 0.000001, "pixel_weight": 1.0, "perceptual_weight": 0.0, "adversarial_weight": 0.0, "sample_posterior": true, "use_gradient_checkpointing": false},
+  "vision": {"backend": "conv", "model_name": "", "hidden_size": 32, "patch_size": 8, "freeze": true, "trust_remote_code": false, "allow_random_init": true, "source_latent_merge": 1, "image_size": 32, "image_mean": [0.5, 0.5, 0.5], "image_std": [0.5, 0.5, 0.5]},
+  "backbone": {"backend": "tiny", "model_name": "", "hidden_size": 64, "vocab_size": 256, "max_sequence_length": 512, "trust_remote_code": false, "gradient_checkpointing": false, "freeze": false, "allow_random_init": true, "attention_implementation": "eager", "tuning_mode": "full", "lora_rank": 4, "lora_alpha": 8.0, "lora_dropout": 0.0, "lora_targets": ["out_proj", "linear1", "linear2"]},
+  "generator": {"hidden_size": 64, "latent_channels": 4, "num_layers": 2, "noise_channels": 8, "objective": "direct", "dropout": 0.0},
+  "data": {"manifest": "", "data_root": ".", "image_size": 32, "max_image_side": 64, "bucket_step": 8, "num_workers": 0, "random_flip": false},
+  "train": {"stage": "vae", "output_dir": "outputs/test", "seed": 42, "max_steps": 2, "batch_size": 2, "gradient_accumulation_steps": 1, "learning_rate": 0.001, "weight_decay": 0.0, "warmup_steps": 0, "max_grad_norm": 1.0, "mixed_precision": "no", "log_every": 1, "save_every": 2, "resume_from": null, "init_from": null, "compile": false, "find_unused_parameters": false, "text_loss_weight": 1.0, "understanding_loss_weight": 1.0, "latent_loss_weight": 0.25, "generation_loss_weight": 1.0, "preservation_loss_weight": 0.0}
+}

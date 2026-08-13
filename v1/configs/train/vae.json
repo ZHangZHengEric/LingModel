@@ -1,0 +1,11 @@
+{
+  "stage": "vae",
+  "output_dir": "outputs/vae",
+  "max_steps": 200000,
+  "batch_size": 1,
+  "gradient_accumulation_steps": 16,
+  "learning_rate": 0.0001,
+  "mixed_precision": "bf16",
+  "trainer_backend": "transformers",
+  "deepspeed": null
+}

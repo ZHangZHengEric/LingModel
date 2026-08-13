@@ -1,5 +1,25 @@
 # Change Log
 
+## 2026-08-12
+
+实现 V1 独立工程基线：新增严格配置、统一 schema v1 JSONL、非对称 f8c16 VAE（Encoder 43.0M / Decoder 106.7M）、semantic/source-latent 双图片表示、成熟 LLM + LoRA、带二维位置和 row token 的统一序列、一步 stochastic direct generator、图片理解文字生成、三阶段训练、torchrun DDP、原子 checkpoint、自包含部署、推理/评测/数据验证 CLI，以及覆盖训练与推理闭环的自动测试。MeanFlow/Shortcut 仍保留为后续质量实验候选，不伪装成已完成能力。
+
+仓库改为顶层版本隔离：`v1/` 仅保留独立图片生成产品线的讨论文档和空实现区；现有源码、配置、脚本、测试与工程文档整体迁入 `v2/`；跨版本图片/视频调研迁入 `research/`。根目录不再提供默认训练入口。
+
+V1 明确使用成熟语言/语音组件，不训练统一 image/audio/video VAE，也不从零训练全模态 Agent backbone；但 V1 的 Stage 2 会联合适配成熟 LLM 与视觉模块。V2 才承载自研 Agent Core、连续状态桥与原生视频 Agent 研究。
+
+V1 模型设计收敛为可变尺寸 continuous image patches、共享输入/输出图片协议、LLM 一维位置加图片二维位置，以及不区分生成/编辑模式的统一视觉补全。部署合约固定为 1-NFE 图片生成网络加一次 codec decode；MeanFlow、Shortcut、对抗生成或蒸馏的具体一步 objective 留给同预算实验决定。
+
+新增 V1 学术型总体结构图，明确成熟 LLM 是文本与连续视觉 token 共同经过的中央主干，其后仅为视觉 hidden states 增加 One-step Visual Generator 与 VAE Decoder。
+
+V1 训练路线由原五阶段简化为三个实际训练阶段：Continuous VAE、基础一步文生图、同一 checkpoint 继续训练统一生成/编辑/补全。原“视觉 token 对齐”和“One-step Generator”不再拆开训练；扩分辨率与部署不再计作模型训练阶段。新的训练图逐阶段标出所需数据、训练模块、冻结模块和 checkpoint 产物。
+
+根据 LLaVA、VILA、MetaMorph、Janus、Transfusion 等公开训练路线修正 V1：永久冻结 LLM 无法保证形成适合图片生成的目标视觉 hidden states。Stage 2 改为联合训练 LLM LoRA/选定层、Visual Latent Head 与 One-step Generator，并混合纯文本、视觉理解和视觉生成数据；Stage 3 明确为多模态 instruction tuning。输入图片理解新增独立 Semantic Image Encoder + Understanding Projector，与精细 VAE generation path 解耦。同步重画总体结构图和训练图。
+
+统一编辑与生成定义：删除 known-target-patch copy 和编辑/补全专用路径。可选输入图片产生 semantic tokens 与 source VAE latent tokens，作为同一个 LLM/Generator 的上下文；文生图、编辑、补全都通过同一个 One-step Visual Generator 预测完整 target VAE latent grid，并解码成完整新图片。未修改区域由 source→target 训练和 preservation loss 学会保持，而不是 runtime 硬复制。
+
+进一步收紧输入 contract：模型语义输入只有文字和可选图片。编辑/补全不再接收 mask、target geometry、knownness 等额外输入，输出尺寸继承输入图片；文生图由 LLM 先生成图片宽高 header，runtime 仅在内部追加完整 visual query grid。随机状态移入 One-step Generator 内部，所有语义条件都先经过 LLM。
+
 ## 2026-07-12
 
 文档：tokenizer 定为多语言目标；`docs/tokenizer.md` 写入 FineWeb-2 语种配额、必下数据集、混合比例与执行顺序；同步 early-data-plan / README。
