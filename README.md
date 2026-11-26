@@ -1,10 +1,6 @@
 # LingModel
 
-## LingSift · 拾言
-
-一个轻量级结构化抽取模型。给它一份 schema，每来一段文本，就返回一份结构化结果。
-
-[模型设计文档](research/structured-extraction/model-design.md)
+LingModel 的主线是多模态模型。V1 聚焦图像生成，V2 探索多模态 Agent 和视频生成。
 
 ## 仓库结构
 
@@ -32,3 +28,9 @@ cd v2
 pip install -e ".[dev,perc,monitor]"
 PYTHONPATH=src python -m pytest
 ```
+
+## 独立研究提案
+
+**[LingSift · 拾言](research/structured-extraction/model-design.md)**
+
+一个轻量级结构化抽取模型。给它一份 schema，每来一段文本，就返回一份结构化结果。
