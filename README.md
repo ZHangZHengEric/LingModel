@@ -1,5 +1,13 @@
 # LingModel
 
+## LingSift · 拾言
+
+一个轻量级结构化抽取模型。给它一份 schema，每来一段文本，就返回一份结构化结果。
+
+[模型设计文档](research/structured-extraction/model-design.md)
+
+## 仓库结构
+
 仓库按顶层版本隔离。根目录不提供默认训练入口，必须先选择版本。
 
 | 目录 | 定位 | 状态 |
